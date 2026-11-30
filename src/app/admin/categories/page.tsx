@@ -249,17 +249,17 @@ export default function AdminCategoriesPage() {
                 </div>
               </div>
 
-              <div className="p-4 pt-0 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs mt-3">
+              <div className="px-2 md:p-4 md:pt-0 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs mt-3">
                 <button
                   onClick={() => handleEdit(c)}
-                  className="text-neutral-600 dark:text-neutral-300 hover:text-crimson-700 font-semibold flex items-center gap-1"
+                  className="px-2 py-3 md:p-0 text-neutral-600 dark:text-neutral-300 hover:text-crimson-700 font-semibold flex items-center gap-1"
                 >
                   <Edit2 className="w-3.5 h-3.5" /> Edit
                 </button>
 
                 <button
                   onClick={() => handleDelete(c._id, c.name)}
-                  className="text-neutral-400 hover:text-red-600 flex items-center gap-1"
+                  className="px-2 py-3 md:p-0 text-neutral-400 hover:text-red-600 flex items-center gap-1"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>

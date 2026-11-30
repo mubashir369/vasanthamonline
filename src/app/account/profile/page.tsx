@@ -118,6 +118,7 @@ export default function ProfilePage() {
               <input
                 type="text"
                 value={name}
+                autoComplete="name"
                 onChange={(e) => setName(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
               />
@@ -138,6 +139,7 @@ export default function ProfilePage() {
               <input
                 type="tel"
                 value={phone}
+                autoComplete="tel-national" inputMode="tel"
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98950 11223"
                 className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
@@ -206,6 +208,7 @@ export default function ProfilePage() {
                 required
                 placeholder="House / Building / Street *"
                 value={newStreet}
+                autoComplete="address-line1"
                 onChange={(e) => setNewStreet(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
               />
@@ -215,6 +218,7 @@ export default function ProfilePage() {
                   type="text"
                   placeholder="Landmark"
                   value={newLandmark}
+                  autoComplete="address-line2"
                   onChange={(e) => setNewLandmark(e.target.value)}
                   className="px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                 />
@@ -223,6 +227,7 @@ export default function ProfilePage() {
                   required
                   placeholder="City / Town *"
                   value={newCity}
+                  autoComplete="address-level2"
                   onChange={(e) => setNewCity(e.target.value)}
                   className="px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                 />
@@ -242,6 +247,7 @@ export default function ProfilePage() {
                   required
                   placeholder="Pincode *"
                   value={newPincode}
+                  autoComplete="postal-code" inputMode="numeric"
                   onChange={(e) => setNewPincode(e.target.value)}
                   className="px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                 />

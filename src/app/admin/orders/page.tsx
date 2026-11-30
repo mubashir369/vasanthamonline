@@ -79,7 +79,7 @@ export default function AdminOrdersPage() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+              className={`px-3 py-2.5 md:py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                 statusFilter === st
                   ? 'bg-crimson-800 text-gold-300 shadow-sm'
                   : 'bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
@@ -117,28 +117,37 @@ export default function AdminOrdersPage() {
             <table className="w-full text-left text-xs divide-y divide-neutral-200 dark:divide-neutral-800">
               <thead className="bg-neutral-50 dark:bg-neutral-950 font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3.5 px-4">Order / Tracking</th>
-                  <th className="py-3.5 px-4">Customer</th>
-                  <th className="py-3.5 px-4">Delivery Type</th>
-                  <th className="py-3.5 px-4">Payment</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Amount</th>
-                  <th className="py-3.5 px-4 text-right">Action</th>
+                  <th className="py-3.5 px-3 md:px-4">Order / Tracking</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Customer</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Delivery Type</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Payment</th>
+                  <th className="py-3.5 px-2 md:px-4">Status</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Amount</th>
+                  <th className="py-3.5 px-3 md:px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
                 {filtered.map((ord) => (
                   <tr key={ord._id} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition">
-                    <td className="py-3.5 px-4 font-mono">
+                    <td className="py-3 px-3 md:py-3.5 md:px-4 font-mono">
                       <strong className="block text-neutral-900 dark:text-neutral-100 text-sm">
                         {ord.orderNumber}
                       </strong>
                       <span className="text-[10px] text-neutral-400">
                         {ord.trackingCode}
                       </span>
+                      <span className="md:hidden block font-sans text-[11px] text-neutral-600 dark:text-neutral-300 truncate max-w-[150px]">
+                        {ord.customerInfo?.name}
+                      </span>
+                      <span className="md:hidden block font-serif font-bold text-neutral-900 dark:text-gold-300">
+                        {formatPrice(ord.totalAmount)}
+                        <span className={`ml-1.5 font-sans text-[10px] uppercase ${ord.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}`}>
+                          {ord.paymentStatus}
+                        </span>
+                      </span>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="hidden md:table-cell py-3.5 px-4">
                       <strong className="block text-neutral-900 dark:text-neutral-100">
                         {ord.customerInfo?.name}
                       </strong>
@@ -147,7 +156,7 @@ export default function AdminOrdersPage() {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="hidden md:table-cell py-3.5 px-4">
                       <div className="flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300">
                         {ord.deliveryType === 'STORE_PICKUP' ? (
                           <>
@@ -163,7 +172,7 @@ export default function AdminOrdersPage() {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="hidden md:table-cell py-3.5 px-4">
                       <span className="font-semibold text-neutral-800 dark:text-neutral-200">
                         {ord.paymentMethod === 'ONLINE' ? 'Razorpay' : ord.paymentMethod}
                       </span>
@@ -184,9 +193,9 @@ export default function AdminOrdersPage() {
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-2 md:py-3.5 md:px-4">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        className={`inline-block px-2 md:px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                           ord.orderStatus === 'DELIVERED'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : ord.orderStatus === 'CANCELLED'
@@ -198,14 +207,14 @@ export default function AdminOrdersPage() {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-serif font-bold text-neutral-900 dark:text-gold-300">
+                    <td className="hidden md:table-cell py-3.5 px-4 font-serif font-bold text-neutral-900 dark:text-gold-300">
                       {formatPrice(ord.totalAmount)}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3 px-3 md:py-3.5 md:px-4 text-right">
                       <Link
                         href={`/admin/orders/${ord.orderNumber}`}
-                        className="px-3 py-1.5 bg-neutral-900 dark:bg-neutral-800 hover:bg-crimson-800 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition"
+                        className="px-3 py-2.5 md:py-1.5 bg-neutral-900 dark:bg-neutral-800 hover:bg-crimson-800 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition"
                       >
                         Manage &rarr;
                       </Link>

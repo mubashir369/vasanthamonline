@@ -109,15 +109,15 @@ export default function AdminDashboardPage() {
       )}
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Sales</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="min-w-0 bg-white dark:bg-neutral-900 p-3.5 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
+          <div className="flex items-center justify-between gap-2 text-neutral-500">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider leading-tight">Total Sales</span>
+            <div className="w-8 h-8 flex-shrink-0 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100">
+          <div className="text-xl sm:text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100 truncate">
             {formatPrice(metrics.totalRevenue)}
           </div>
           <p className="text-[11px] text-neutral-500">
@@ -130,14 +130,14 @@ export default function AdminDashboardPage() {
           )}
         </div>
 
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Orders</span>
-            <div className="w-8 h-8 rounded-lg bg-crimson-100 dark:bg-crimson-950 text-crimson-700 dark:text-gold-400 flex items-center justify-center">
+        <div className="min-w-0 bg-white dark:bg-neutral-900 p-3.5 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
+          <div className="flex items-center justify-between gap-2 text-neutral-500">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider leading-tight">Total Orders</span>
+            <div className="w-8 h-8 flex-shrink-0 rounded-lg bg-crimson-100 dark:bg-crimson-950 text-crimson-700 dark:text-gold-400 flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100">
+          <div className="text-xl sm:text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100 truncate">
             {metrics.totalOrders}
           </div>
           <p className="text-[11px] text-neutral-500">
@@ -146,27 +146,27 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Catalog Designs</span>
-            <div className="w-8 h-8 rounded-lg bg-gold-100 dark:bg-gold-950 text-gold-700 flex items-center justify-center">
+        <div className="min-w-0 bg-white dark:bg-neutral-900 p-3.5 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
+          <div className="flex items-center justify-between gap-2 text-neutral-500">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider leading-tight">Catalog Designs</span>
+            <div className="w-8 h-8 flex-shrink-0 rounded-lg bg-gold-100 dark:bg-gold-950 text-gold-700 flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100">
+          <div className="text-xl sm:text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100 truncate">
             {metrics.totalProducts}
           </div>
           <p className="text-[11px] text-neutral-500">Live products in store</p>
         </div>
 
-        <div className="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Registered Patrons</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
+        <div className="min-w-0 bg-white dark:bg-neutral-900 p-3.5 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-2">
+          <div className="flex items-center justify-between gap-2 text-neutral-500">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider leading-tight">Registered Patrons</span>
+            <div className="w-8 h-8 flex-shrink-0 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100">
+          <div className="text-xl sm:text-2xl font-serif font-bold text-neutral-900 dark:text-neutral-100 truncate">
             {metrics.totalCustomers}
           </div>
           <p className="text-[11px] text-neutral-500">Active customer accounts</p>
@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
       {/* Grid: Low Stock Alert & Recent Orders */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Low Stock Alerts */}
-        <div className="lg:col-span-5 bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4">
+        <div className="lg:col-span-5 bg-white dark:bg-neutral-900 p-4 sm:p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-serif font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -257,7 +257,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Recent Orders */}
-        <div className="lg:col-span-7 bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4">
+        <div className="lg:col-span-7 bg-white dark:bg-neutral-900 p-4 sm:p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-serif font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-crimson-700 dark:text-gold-400" />

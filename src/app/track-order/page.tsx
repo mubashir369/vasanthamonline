@@ -103,6 +103,7 @@ function TrackOrderContent() {
           <input
             type="text"
             value={inputCode}
+            autoCapitalize="characters" autoCorrect="off" spellCheck={false}
             onChange={(e) => setInputCode(e.target.value)}
             placeholder="Enter Order # or Tracking Code..."
             required

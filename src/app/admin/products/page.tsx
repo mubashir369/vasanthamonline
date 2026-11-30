@@ -106,13 +106,13 @@ export default function AdminProductsPage() {
             <table className="w-full text-left text-xs divide-y divide-neutral-200 dark:divide-neutral-800">
               <thead className="bg-neutral-50 dark:bg-neutral-950 font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3.5 px-4">Design / Title</th>
-                  <th className="py-3.5 px-4">Audience</th>
-                  <th className="py-3.5 px-4">Fabric</th>
-                  <th className="py-3.5 px-4">Variants</th>
-                  <th className="py-3.5 px-4">Stock</th>
-                  <th className="py-3.5 px-4">Price Range</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3.5 px-3 md:px-4">Design / Title</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Audience</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Fabric</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Variants</th>
+                  <th className="py-3.5 px-2 md:px-4">Stock</th>
+                  <th className="hidden md:table-cell py-3.5 px-4">Price Range</th>
+                  <th className="py-3.5 px-2 md:px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -124,35 +124,40 @@ export default function AdminProductsPage() {
 
                   return (
                     <tr key={prod._id} className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition">
-                      <td className="py-3.5 px-4 flex items-center gap-3">
+                      <td className="py-3 px-3 md:py-3.5 md:px-4 flex items-center gap-3">
                         <div className="w-10 h-12 rounded bg-neutral-100 dark:bg-neutral-800 overflow-hidden flex-shrink-0">
                           <img src={image} alt={prod.title} className="w-full h-full object-cover" />
                         </div>
-                        <div>
-                          <strong className="block text-neutral-900 dark:text-neutral-100 font-serif line-clamp-1">
+                        <div className="min-w-0">
+                          <strong className="block text-neutral-900 dark:text-neutral-100 font-serif line-clamp-2 md:line-clamp-1">
                             {prod.title}
                           </strong>
                           <span className="font-mono text-[10px] text-neutral-400">
                             {prod.designNumber || prod.styleNumber || prod.slug}
                           </span>
+                          <span className="md:hidden block font-serif font-bold text-neutral-900 dark:text-gold-300">
+                            {formatPrice(prod.priceRange?.min || 0)}
+                            {' · '}
+                            <span className="font-sans font-normal text-neutral-500">{prod.variants?.length || 0} variants</span>
+                          </span>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 capitalize text-neutral-700 dark:text-neutral-300">
+                      <td className="hidden md:table-cell py-3.5 px-4 capitalize text-neutral-700 dark:text-neutral-300">
                         {prod.audience}
                       </td>
 
-                      <td className="py-3.5 px-4 text-neutral-700 dark:text-neutral-300">
+                      <td className="hidden md:table-cell py-3.5 px-4 text-neutral-700 dark:text-neutral-300">
                         <span className="px-2 py-0.5 rounded bg-crimson-50 dark:bg-crimson-950 text-crimson-800 dark:text-gold-300 font-semibold text-[10px]">
                           {prod.fabricType}
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono">
+                      <td className="hidden md:table-cell py-3.5 px-4 font-mono">
                         {prod.variants?.length || 0} variants
                       </td>
 
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-2 md:py-3.5 md:px-4 whitespace-nowrap">
                         <span
                           className={`font-semibold ${
                             prod.totalStock <= 5 ? 'text-red-600 font-bold' : 'text-emerald-600'
@@ -162,17 +167,17 @@ export default function AdminProductsPage() {
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 font-serif font-bold text-neutral-900 dark:text-gold-300">
+                      <td className="hidden md:table-cell py-3.5 px-4 font-serif font-bold text-neutral-900 dark:text-gold-300">
                         {formatPrice(prod.priceRange?.min || 0)}
                         {prod.priceRange?.max > prod.priceRange?.min &&
                           ` - ${formatPrice(prod.priceRange.max)}`}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right space-x-2">
+                      <td className="py-3 px-1 md:py-3.5 md:px-4 text-right whitespace-nowrap md:space-x-2">
                         <Link
                           href={`/product/${prod.slug}`}
                           target="_blank"
-                          className="p-1.5 inline-block text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                          className="hidden md:inline-block p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
                           title="View on Storefront"
                         >
                           <ExternalLink className="w-4 h-4" />
@@ -180,7 +185,8 @@ export default function AdminProductsPage() {
 
                         <Link
                           href={`/admin/products/${prod.slug}/edit`}
-                          className="p-1.5 inline-block text-neutral-600 hover:text-crimson-700 dark:text-neutral-300 dark:hover:text-gold-400"
+                          aria-label="Edit product"
+                          className="p-2.5 md:p-1.5 inline-block text-neutral-600 hover:text-crimson-700 dark:text-neutral-300 dark:hover:text-gold-400"
                           title="Edit Product & Variants"
                         >
                           <Edit className="w-4 h-4" />
@@ -189,7 +195,8 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(prod.slug, prod.title)}
-                          className="p-1.5 inline-block text-neutral-400 hover:text-red-600"
+                          aria-label="Delete product"
+                          className="p-2.5 md:p-1.5 inline-block text-neutral-400 hover:text-red-600"
                           title="Delete Product"
                         >
                           <Trash2 className="w-4 h-4" />

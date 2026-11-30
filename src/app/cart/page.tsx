@@ -105,10 +105,10 @@ export default function CartPage() {
           {items.map((item) => (
             <div
               key={item.variantId}
-              className="p-4 sm:p-5 bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4"
+              className="p-3 sm:p-5 bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-sm flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3 sm:gap-4"
             >
               {/* Thumbnail */}
-              <div className="w-24 h-28 flex-shrink-0 rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
+              <div className="w-20 h-24 sm:w-24 sm:h-28 flex-shrink-0 rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
                 <img
                   src={item.image || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=400&q=80'}
                   alt={item.title}
@@ -117,20 +117,20 @@ export default function CartPage() {
               </div>
 
               {/* Info */}
-              <div className="flex-1 space-y-1">
+              <div className="flex-1 min-w-0 space-y-1">
                 <Link
                   href={`/product/${item.slug}`}
-                  className="font-serif font-bold text-base text-neutral-900 dark:text-neutral-100 hover:text-crimson-800 dark:hover:text-gold-400 line-clamp-1"
+                  className="font-serif font-bold text-sm sm:text-base text-neutral-900 dark:text-neutral-100 hover:text-crimson-800 dark:hover:text-gold-400 line-clamp-2 sm:line-clamp-1"
                 >
                   {item.title}
                 </Link>
 
-                <div className="text-xs text-neutral-500 flex flex-wrap items-center gap-2">
+                <div className="text-xs text-neutral-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>Color: <strong className="text-neutral-700 dark:text-neutral-300">{item.color}</strong></span>
                   <span>•</span>
                   <span>Size: <strong className="text-neutral-700 dark:text-neutral-300">{item.size}</strong></span>
-                  <span>•</span>
-                  <span className="font-mono text-neutral-400">SKU: {item.sku}</span>
+                  <span className="hidden sm:inline">•</span>
+                  <span className="hidden sm:inline font-mono text-neutral-400">SKU: {item.sku}</span>
                 </div>
 
                 <div className="text-xs text-neutral-500 pt-1">
@@ -139,7 +139,7 @@ export default function CartPage() {
               </div>
 
               {/* Quantity Controls & Line Total */}
-              <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100 dark:border-neutral-800">
+              <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-neutral-100 dark:border-neutral-800">
                 <div className="text-base font-bold text-neutral-900 dark:text-gold-300 font-serif">
                   {formatPrice(item.price * item.quantity)}
                 </div>
@@ -148,24 +148,27 @@ export default function CartPage() {
                   <div className="flex items-center border border-neutral-300 dark:border-neutral-700 rounded-lg">
                     <button
                       onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
-                      className="px-2.5 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      aria-label="Decrease quantity"
+                      className="p-3 sm:px-2.5 sm:py-1 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                     </button>
-                    <span className="px-3 text-xs font-bold">{item.quantity}</span>
+                    <span className="px-3 text-sm sm:text-xs font-bold">{item.quantity}</span>
                     <button
                       onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                       disabled={item.quantity >= item.maxStock}
-                      className="px-2.5 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-40"
+                      aria-label="Increase quantity"
+                      className="p-3 sm:px-2.5 sm:py-1 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-40"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                     </button>
                   </div>
 
                   <button
                     onClick={() => removeFromCart(item.variantId)}
-                    className="p-1.5 text-neutral-400 hover:text-red-600 transition"
+                    className="p-3 sm:p-1.5 text-neutral-400 hover:text-red-600 transition"
                     title="Remove item"
+                    aria-label="Remove item"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

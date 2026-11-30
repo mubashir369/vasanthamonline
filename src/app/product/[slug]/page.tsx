@@ -425,7 +425,7 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-3 py-1.5 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                  className="px-4 py-2.5 md:px-3 md:py-1.5 text-base md:text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   -
                 </button>
@@ -434,14 +434,15 @@ export default function ProductDetailPage() {
                   type="button"
                   onClick={() => setQuantity(Math.min(stock, quantity + 1))}
                   disabled={quantity >= stock}
-                  className="px-3 py-1.5 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-40"
+                  className="px-4 py-2.5 md:px-3 md:py-1.5 text-base md:text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-40"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
+            {/* On phones these stay pinned to the bottom of the screen */}
+            <div className="fixed md:static bottom-0 inset-x-0 z-30 grid grid-cols-2 gap-3 p-3 md:p-0 md:pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-0 bg-white/95 dark:bg-neutral-900/95 md:bg-transparent md:dark:bg-transparent backdrop-blur-md md:backdrop-blur-none border-t md:border-0 border-neutral-200 dark:border-neutral-800 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] md:shadow-none">
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -644,7 +645,7 @@ export default function ProductDetailPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {relatedProducts.map((rel) => (
               <ProductCard key={rel._id} product={rel} />
             ))}

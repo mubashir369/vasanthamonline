@@ -218,6 +218,7 @@ export default function LoginPage() {
                   type="tel"
                   inputMode="numeric"
                   value={phone}
+                  autoComplete="tel-national"
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="98765 43210"
                   className="w-full px-3.5 py-2.5 bg-transparent text-neutral-900 dark:text-neutral-100 focus:outline-none tracking-wider"

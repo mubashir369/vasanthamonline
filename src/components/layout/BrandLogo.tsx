@@ -18,13 +18,13 @@ export default function BrandLogo({
   const effectiveLogo = logoUrl || '/logo.png';
 
   return (
-    <Link href="/" className={`flex items-center gap-3 group ${className}`}>
+    <Link href="/" className={`flex items-center gap-2 md:gap-3 min-w-0 group ${className}`}>
       {effectiveLogo && !imgError ? (
         <img
           src={effectiveLogo}
           alt={storeName}
           onError={() => setImgError(true)}
-          className="h-10 w-10 object-contain rounded-md"
+          className="h-9 w-9 md:h-10 md:w-10 flex-shrink-0 object-contain rounded-md"
         />
       ) : (
         <div className="relative flex items-center justify-center w-11 h-11 rounded-lg bg-gradient-to-br from-crimson-800 via-crimson-900 to-crimson-950 border border-gold-400/50 shadow-md group-hover:border-gold-300 transition-all duration-300">
@@ -52,8 +52,8 @@ export default function BrandLogo({
           </svg>
         </div>
       )}
-      <div className="flex flex-col">
-        <span className="font-serif font-bold text-lg md:text-xl tracking-tight text-neutral-900 dark:text-neutral-50 group-hover:text-crimson-700 dark:group-hover:text-gold-400 transition-colors">
+      <div className="flex flex-col min-w-0">
+        <span className="font-serif font-bold text-base sm:text-lg md:text-xl tracking-tight truncate text-neutral-900 dark:text-neutral-50 group-hover:text-crimson-700 dark:group-hover:text-gold-400 transition-colors">
           {storeName}
         </span>
         <span className="hidden sm:inline text-[10px] md:text-xs text-neutral-500 dark:text-neutral-400 italic -mt-0.5 tracking-wide line-clamp-1">

@@ -98,7 +98,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         {/* Badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
+        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col items-start gap-1 z-10">
           {product.isBestSeller && (
             <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-crimson-800 text-gold-300 rounded shadow-sm">
               Best Seller
@@ -120,7 +120,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <button
           type="button"
           onClick={handleWishlistToggle}
-          className={`absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition shadow-md z-10 ${
+          className={`absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 p-2.5 sm:p-2 rounded-full backdrop-blur-md transition shadow-md z-10 ${
             isFavorite
               ? 'bg-crimson-800 text-white'
               : 'bg-white/80 dark:bg-neutral-900/80 text-neutral-600 dark:text-neutral-300 hover:text-crimson-700 hover:bg-white'
@@ -153,14 +153,14 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Product Info */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
           {/* Fabric Type & Rating */}
-          <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 mb-1">
-            <span className="font-medium text-crimson-700 dark:text-gold-400">
+          <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+            <span className="font-medium text-crimson-700 dark:text-gold-400 truncate">
               {product.fabricType || 'Heritage Weave'}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-shrink-0">
               <Star className="w-3 h-3 text-gold-500 fill-current" />
               <span className="font-semibold text-neutral-700 dark:text-neutral-300">
                 {product.ratingsAverage ? product.ratingsAverage.toFixed(1) : '4.8'}
@@ -170,16 +170,16 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Title */}
           <Link href={`/product/${product.slug}`} className="block">
-            <h3 className="font-serif font-semibold text-sm text-neutral-900 dark:text-neutral-100 hover:text-crimson-800 dark:hover:text-gold-400 line-clamp-2 transition-colors">
+            <h3 className="font-serif font-semibold text-[13px] leading-snug sm:text-sm text-neutral-900 dark:text-neutral-100 hover:text-crimson-800 dark:hover:text-gold-400 line-clamp-2 transition-colors">
               {product.title}
             </h3>
           </Link>
         </div>
 
         {/* Pricing */}
-        <div className="mt-3 pt-2 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-bold text-neutral-900 dark:text-gold-300 font-serif">
+        <div className="mt-2 sm:mt-3 pt-2 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between gap-1">
+          <div className="flex flex-wrap items-baseline gap-x-2 min-w-0">
+            <span className="text-sm sm:text-base font-bold text-neutral-900 dark:text-gold-300 font-serif">
               {formatPrice(salePrice)}
             </span>
             {hasDiscount && (
@@ -190,7 +190,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {primaryVariant && (
-            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+            <span className="hidden sm:inline text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
               {primaryVariant.size}
             </span>
           )}

@@ -356,7 +356,7 @@ function CatalogContent() {
         {/* Product Grid */}
         <div className="lg:col-span-3">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
@@ -384,7 +384,7 @@ function CatalogContent() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
@@ -407,7 +407,7 @@ function CatalogContent() {
                   <h3 className="font-serif font-bold text-base text-neutral-900 dark:text-neutral-100">
                     Filters
                   </h3>
-                  <button onClick={() => setMobileFiltersOpen(false)} className="p-1">
+                  <button onClick={() => setMobileFiltersOpen(false)} className="p-2 -mr-2" aria-label="Close filters">
                     <X className="w-5 h-5 text-neutral-500" />
                   </button>
                 </div>
@@ -415,14 +415,14 @@ function CatalogContent() {
                 {/* Audience */}
                 <div>
                   <h4 className="text-xs font-bold uppercase text-neutral-500 mb-2">Audience</h4>
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-0">
                     {AUDIENCES.map((aud) => (
-                      <label key={aud.id} className="flex items-center gap-2">
+                      <label key={aud.id} className="flex items-center gap-3 py-2 text-sm cursor-pointer">
                         <input
                           type="checkbox"
                           checked={currentAudience.includes(aud.id)}
                           onChange={() => toggleAudience(aud.id)}
-                          className="rounded text-crimson-700"
+                          className="w-5 h-5 rounded text-crimson-700"
                         />
                         <span>{aud.label}</span>
                       </label>
@@ -433,14 +433,14 @@ function CatalogContent() {
                 {/* Fabrics */}
                 <div>
                   <h4 className="text-xs font-bold uppercase text-neutral-500 mb-2">Fabrics</h4>
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-0">
                     {FABRICS.map((fab) => (
-                      <label key={fab} className="flex items-center gap-2">
+                      <label key={fab} className="flex items-center gap-3 py-2 text-sm cursor-pointer">
                         <input
                           type="checkbox"
                           checked={currentFabric.includes(fab)}
                           onChange={() => toggleFabric(fab)}
-                          className="rounded text-crimson-700"
+                          className="w-5 h-5 rounded text-crimson-700"
                         />
                         <span>{fab}</span>
                       </label>

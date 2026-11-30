@@ -201,6 +201,7 @@ export default function ContactPage() {
                   type="text"
                   required
                   value={name}
+                  autoComplete="name"
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Ramesh Varma"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
@@ -215,6 +216,7 @@ export default function ContactPage() {
                   type="tel"
                   required
                   value={phone}
+                  autoComplete="tel-national" inputMode="tel"
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. +91 94471 00000"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
@@ -229,6 +231,7 @@ export default function ContactPage() {
               <input
                 type="email"
                 value={email}
+                autoComplete="email"
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. ramesh@example.com"
                 className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"

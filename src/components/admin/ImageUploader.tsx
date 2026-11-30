@@ -168,7 +168,7 @@ export default function ImageUploader({
   };
 
   const tabBaseClass =
-    'px-3 py-1.5 text-[11px] font-semibold rounded-md flex items-center gap-1.5 transition-all';
+    'px-3 py-2.5 md:py-1.5 text-xs md:text-[11px] font-semibold rounded-md flex items-center gap-1.5 transition-all';
   const tabActiveClass =
     'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-sm';
   const tabInactiveClass =
@@ -324,9 +324,10 @@ export default function ImageUploader({
                   handleRemove(idx);
                 }}
                 className={`absolute top-0.5 right-0.5 rounded-full bg-red-600 text-white opacity-80 hover:opacity-100 transition shadow ${
-                  compact ? 'p-0.5' : 'p-1'
+                  compact ? 'p-1.5 md:p-0.5' : 'p-2 md:p-1'
                 }`}
                 title="Remove image"
+                aria-label="Remove image"
               >
                 <X className={compact ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
               </button>

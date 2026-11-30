@@ -56,9 +56,9 @@ export default function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
-        <div className="w-screen max-w-md bg-white dark:bg-neutral-900 shadow-2xl flex flex-col transition-all duration-300 transform animate-slide-down">
+        <div className="w-screen max-w-md bg-white dark:bg-neutral-900 shadow-2xl flex flex-col pb-[env(safe-area-inset-bottom)] transition-all duration-300 transform animate-slide-down">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-crimson-700 dark:text-gold-400" />
               <h2 className="text-lg font-serif font-bold text-neutral-900 dark:text-neutral-100">
@@ -67,7 +67,7 @@ export default function CartDrawer() {
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition"
+              className="p-2.5 -mr-1 rounded-full text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
@@ -158,8 +158,9 @@ export default function CartDrawer() {
                         </Link>
                         <button
                           onClick={() => removeFromCart(item.variantId)}
-                          className="text-neutral-400 hover:text-red-600 dark:hover:text-red-400 p-1"
+                          className="text-neutral-400 hover:text-red-600 dark:hover:text-red-400 p-2 -m-1"
                           title="Remove item"
+                          aria-label="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -181,18 +182,18 @@ export default function CartDrawer() {
                       <div className="flex items-center border border-neutral-300 dark:border-neutral-700 rounded-md">
                         <button
                           onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
-                          className="p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+                          className="p-2.5 sm:p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-2.5 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                        <span className="px-2.5 text-sm sm:text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                           disabled={item.quantity >= item.maxStock}
-                          className="p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 disabled:opacity-40"
+                          className="p-2.5 sm:p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 disabled:opacity-40"
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3.5 h-3.5" />

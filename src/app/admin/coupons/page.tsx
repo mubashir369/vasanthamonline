@@ -246,10 +246,10 @@ export default function AdminCouponsPage() {
               <tr>
                 <th className="py-3 px-4">Coupon Code</th>
                 <th className="py-3 px-4">Discount</th>
-                <th className="py-3 px-4">Min Order</th>
-                <th className="py-3 px-4">Max Discount</th>
-                <th className="py-3 px-4">Used Count</th>
-                <th className="py-3 px-4">Status</th>
+                <th className="hidden md:table-cell py-3 px-4">Min Order</th>
+                <th className="hidden md:table-cell py-3 px-4">Max Discount</th>
+                <th className="hidden md:table-cell py-3 px-4">Used Count</th>
+                <th className="hidden md:table-cell py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
@@ -261,11 +261,15 @@ export default function AdminCouponsPage() {
                   </td>
                   <td className="py-3 px-4 font-bold text-crimson-700 dark:text-gold-400">
                     {c.discountType === 'percentage' ? `${c.discountValue}% OFF` : `₹${c.discountValue} FLAT`}
+                    <span className="md:hidden block font-normal text-[11px] text-neutral-500">
+                      Min {formatPrice(c.minOrderValue || 0)}
+                      {c.maxDiscountAmount ? ` · up to ${formatPrice(c.maxDiscountAmount)}` : ''} · used {c.usedCount || 0}
+                    </span>
                   </td>
-                  <td className="py-3 px-4">{formatPrice(c.minOrderValue || 0)}</td>
-                  <td className="py-3 px-4">{c.maxDiscountAmount ? formatPrice(c.maxDiscountAmount) : 'No Cap'}</td>
-                  <td className="py-3 px-4 font-mono">{c.usedCount || 0} times</td>
-                  <td className="py-3 px-4">
+                  <td className="hidden md:table-cell py-3 px-4">{formatPrice(c.minOrderValue || 0)}</td>
+                  <td className="hidden md:table-cell py-3 px-4">{c.maxDiscountAmount ? formatPrice(c.maxDiscountAmount) : 'No Cap'}</td>
+                  <td className="hidden md:table-cell py-3 px-4 font-mono">{c.usedCount || 0} times</td>
+                  <td className="hidden md:table-cell py-3 px-4">
                     <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">
                       Active
                     </span>
@@ -273,8 +277,9 @@ export default function AdminCouponsPage() {
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => handleDelete(c._id, c.code)}
-                      className="text-neutral-400 hover:text-red-600 p-1"
+                      className="text-neutral-400 hover:text-red-600 p-2.5 md:p-1"
                       title="Delete coupon"
+                      aria-label="Delete coupon"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

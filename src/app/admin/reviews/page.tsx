@@ -115,7 +115,7 @@ export default function AdminReviewsPage() {
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                   <button
                     onClick={() => handleToggleApproval(rev._id, rev.isApproved)}
-                    className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition ${
+                    className={`px-3 py-2.5 md:py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition ${
                       rev.isApproved
                         ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-200'
                         : 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -134,7 +134,7 @@ export default function AdminReviewsPage() {
 
                   <button
                     onClick={() => handleDelete(rev._id)}
-                    className="p-1.5 text-neutral-400 hover:text-red-600 transition"
+                    className="p-2.5 md:p-1.5 text-neutral-400 hover:text-red-600 transition"
                     title="Delete review"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -101,6 +101,7 @@ export default function RegisterPage() {
                     type="text"
                     required
                     value={name}
+                    autoComplete="name"
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Anjali Menon"
                     className={inputClass}
@@ -116,6 +117,7 @@ export default function RegisterPage() {
                     type="email"
                     required
                     value={email}
+                    autoComplete="email"
                     onChange={(e) => {
                       setEmail(e.target.value);
                       setEmailToken('');
@@ -148,6 +150,7 @@ export default function RegisterPage() {
                     required
                     inputMode="numeric"
                     value={phone}
+                    autoComplete="tel-national"
                     onChange={(e) => {
                       setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
                       setPhoneToken('');
@@ -219,6 +222,7 @@ export default function RegisterPage() {
                   type="tel"
                   inputMode="numeric"
                   value={waPhone}
+                  autoComplete="tel-national"
                   onChange={(e) => setWaPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="98950 11223"
                   className="flex-1 px-3.5 py-2.5 bg-transparent text-neutral-900 dark:text-neutral-100 focus:outline-none tracking-wider"

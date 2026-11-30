@@ -63,22 +63,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-neutral-100 dark:bg-neutral-950 flex flex-col md:flex-row transition-colors font-sans">
       {/* Mobile Top Header */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
+      <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-4 py-2.5 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
         <BrandLogo storeName="Vasantham Admin" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 flex-shrink-0">
           <ThemeToggle />
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 text-neutral-700 dark:text-neutral-200"
+            className="p-2.5 text-neutral-700 dark:text-neutral-200"
+            aria-label="Open admin menu"
+            aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
 
+      {/* Tap outside the menu to close it (phones) */}
+      {sidebarOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm animate-fade-in"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 inset-y-0 left-0 z-50 w-64 bg-neutral-900 text-neutral-300 flex flex-col justify-between border-r border-neutral-800 transition-transform duration-300 ${
+        className={`fixed md:sticky top-0 inset-y-0 left-0 z-50 w-72 max-w-[85vw] md:w-64 h-[100dvh] md:h-screen overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] bg-neutral-900 text-neutral-300 flex flex-col justify-between border-r border-neutral-800 transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -87,7 +98,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <BrandLogo storeName="Vasantham Online" />
             <button
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-neutral-400 p-1"
+              className="md:hidden text-neutral-400 p-2 -mr-2"
+              aria-label="Close admin menu"
             >
               <X className="w-5 h-5" />
             </button>
@@ -113,7 +125,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   key={item.href}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition ${
+                  className={`flex items-center gap-3 px-3.5 py-3 md:py-2.5 text-sm md:text-xs rounded-xl transition ${
                     isActive
                       ? 'bg-crimson-800 text-gold-300 font-bold shadow-md'
                       : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
@@ -131,14 +143,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="p-4 border-t border-neutral-800 space-y-2 text-xs">
           <a
             href="/"
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition font-medium"
+            className="w-full flex items-center gap-2 px-3 py-3 md:py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition font-medium"
           >
             <Store className="w-4 h-4 text-gold-400" /> Back to Storefront
           </a>
 
           <button
             onClick={logout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-red-400 hover:bg-neutral-800 transition font-medium"
+            className="w-full flex items-center gap-2 px-3 py-3 md:py-2 rounded-lg text-red-400 hover:bg-neutral-800 transition font-medium"
           >
             <LogOut className="w-4 h-4" /> Log Out
           </button>
@@ -169,7 +181,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">{children}</main>
+        <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 pb-[calc(1rem+env(safe-area-inset-bottom))]">{children}</main>
       </div>
     </div>
   );

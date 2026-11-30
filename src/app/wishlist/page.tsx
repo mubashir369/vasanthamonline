@@ -44,7 +44,7 @@ export default function WishlistPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {items.map((item) => (
           <div
             key={item.productId}
@@ -61,14 +61,15 @@ export default function WishlistPage() {
                 </Link>
                 <button
                   onClick={() => removeFromWishlist(item.productId)}
-                  className="absolute top-2.5 right-2.5 p-2 rounded-full bg-white/80 dark:bg-neutral-900/80 text-neutral-500 hover:text-red-600 transition"
+                  aria-label="Remove from wishlist"
+                  className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 p-2.5 sm:p-2 rounded-full bg-white/80 dark:bg-neutral-900/80 text-neutral-500 hover:text-red-600 transition"
                   title="Remove from wishlist"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-4 space-y-1">
+              <div className="p-2.5 sm:p-4 space-y-1">
                 {item.category && (
                   <span className="text-[10px] uppercase font-bold text-crimson-700 dark:text-gold-400">
                     {item.category}
@@ -85,12 +86,12 @@ export default function WishlistPage() {
               </div>
             </div>
 
-            <div className="p-4 pt-0">
+            <div className="p-2.5 pt-0 sm:p-4 sm:pt-0">
               <Link
                 href={`/product/${item.slug}`}
-                className="w-full py-2 px-3 bg-neutral-900 dark:bg-neutral-800 hover:bg-crimson-800 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition"
+                className="w-full min-h-[40px] py-2 px-3 bg-neutral-900 dark:bg-neutral-800 hover:bg-crimson-800 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition"
               >
-                <ShoppingBag className="w-3.5 h-3.5" /> View & Select Options
+                <ShoppingBag className="w-3.5 h-3.5" /> <span className="sm:hidden">Select Options</span><span className="hidden sm:inline">View & Select Options</span>
               </Link>
             </div>
           </div>

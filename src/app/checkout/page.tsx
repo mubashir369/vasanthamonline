@@ -307,6 +307,7 @@ export default function CheckoutPage() {
                   type="text"
                   required
                   value={customerName}
+                  autoComplete="name"
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="e.g. Anjali Menon"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-1 focus:ring-crimson-600 focus:outline-none"
@@ -330,6 +331,7 @@ export default function CheckoutPage() {
                   type="tel"
                   required
                   value={customerPhone}
+                  autoComplete="tel-national" inputMode="tel"
                   onChange={(e) => {
                     setCustomerPhone(e.target.value);
                     setCheckoutToken('');
@@ -363,6 +365,7 @@ export default function CheckoutPage() {
                 <input
                   type="email"
                   value={customerEmail}
+                  autoComplete="email"
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="e.g. anjali@example.com"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-1 focus:ring-crimson-600 focus:outline-none"
@@ -430,6 +433,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       value={street}
+                      autoComplete="address-line1"
                       onChange={(e) => setStreet(e.target.value)}
                       placeholder="e.g. 12/482, Temple Road"
                       className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
@@ -441,6 +445,7 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       value={landmark}
+                      autoComplete="address-line2"
                       onChange={(e) => setLandmark(e.target.value)}
                       placeholder="e.g. Near NSS College"
                       className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
@@ -453,6 +458,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       value={city}
+                      autoComplete="address-level2"
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                     />
@@ -475,6 +481,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       value={pincode}
+                      autoComplete="postal-code" inputMode="numeric"
                       onChange={(e) => setPincode(e.target.value)}
                       placeholder="e.g. 678582"
                       className="w-full px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
