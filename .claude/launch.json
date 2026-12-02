@@ -20,6 +20,17 @@
         "3005"
       ],
       "port": 3005
+    },
+    {
+      "name": "next-dev-3002",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "3002"
+      ],
+      "port": 3002
     }
   ]
 }

@@ -230,6 +230,7 @@ export default function CheckoutPage() {
           },
           modal: {
             ondismiss: function () {
+              setError('Payment was cancelled, so your order was not placed. You can try again.');
               setIsProcessing(false);
             },
           },

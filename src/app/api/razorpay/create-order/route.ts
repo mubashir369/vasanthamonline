@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
     if (!pricing.ok) {
       return NextResponse.json({ success: false, error: pricing.error }, { status: pricing.status });
     }
-    if (pricing.totalAmount <= 0) {
-      return NextResponse.json({ success: false, error: 'Invalid order amount.' }, { status: 400 });
+    // Razorpay's minimum charge is ₹1 (100 paise)
+    if (toPaise(pricing.totalAmount) < 100) {
+      return NextResponse.json({ success: false, error: 'Order amount must be at least ₹1.' }, { status: 400 });
     }
 
     const order = await razorpay.orders.create({
@@ -59,6 +60,13 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error('Razorpay create-order error:', error);
+    // The Razorpay SDK reports a wrong key id/secret as a 401
+    if (error?.statusCode === 401) {
+      return NextResponse.json(
+        { success: false, error: 'Payment gateway authentication failed. Please contact the store.' },
+        { status: 401 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: 'Failed to create Razorpay order' },
       { status: 500 }

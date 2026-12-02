@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
+import { isValidPaymentSignature } from '@/lib/razorpay.server';
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,14 +20,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const expectedSignature = crypto
-      .createHmac('sha256', secret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest('hex');
-
-    const isValid = expectedSignature === razorpay_signature;
-
-    if (!isValid) {
+    // Never mark anything as paid unless the signature matches
+    if (!isValidPaymentSignature(String(razorpay_order_id), String(razorpay_payment_id), razorpay_signature)) {
       return NextResponse.json(
         { success: false, error: 'Invalid payment signature.' },
         { status: 400 }
