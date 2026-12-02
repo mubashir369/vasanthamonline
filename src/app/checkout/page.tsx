@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/context/CartContext';
 import { useAuth } from '@/lib/context/AuthContext';
 import { formatPrice } from '@/lib/utils';
-import OtpVerifier from '@/components/auth/OtpVerifier';
+import WhatsAppPhoneVerifier from '@/components/checkout/WhatsAppPhoneVerifier';
 import {
   ShieldCheck,
   Store,
@@ -16,7 +16,6 @@ import {
   ArrowRight,
   AlertCircle,
   MapPin,
-  CheckCircle2,
   Loader2,
 } from 'lucide-react';
 
@@ -28,13 +27,13 @@ export default function CheckoutPage() {
   // Contact info
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
-  const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
+  const [customerPhone, setCustomerPhone] = useState(String(user?.phone || '').replace(/\D/g, '').slice(-10));
 
-  // WhatsApp OTP verification (required for every order)
-  const [checkoutToken, setCheckoutToken] = useState('');
-  const phoneVerified = Boolean(checkoutToken);
+  // WhatsApp OTP verification (required for every order). The verification itself is
+  // held on the server against an HttpOnly checkout cookie; this is only for the UI.
+  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
   const phoneDigits = customerPhone.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
-  const phoneValid = /^[6-9]\d{9}$/.test(phoneDigits);
+  const phoneVerified = Boolean(verifiedPhone && verifiedPhone === `+91${phoneDigits}`);
 
   // Shipping Address
   const defaultAddress = user?.addresses?.find((a: any) => a.isDefault) || user?.addresses?.[0];
@@ -55,7 +54,7 @@ export default function CheckoutPage() {
     if (user) {
       if (!customerName) setCustomerName(user.name);
       if (!customerEmail) setCustomerEmail(user.email);
-      if (!customerPhone && user.phone) setCustomerPhone(user.phone);
+      if (!customerPhone && user.phone) setCustomerPhone(String(user.phone).replace(/\D/g, '').slice(-10));
       if (user.addresses && user.addresses.length > 0 && !street) {
         const addr = user.addresses[0];
         setStreet(addr.street);
@@ -129,11 +128,11 @@ export default function CheckoutPage() {
       customerInfo: {
         name: customerName.trim(),
         email: customerEmail.trim() || 'customer@vasanthamonline.com',
-        phone: customerPhone.trim(),
+        phone: verifiedPhone || phoneDigits,
       },
       shippingAddress: {
         fullName: customerName.trim(),
-        phone: customerPhone.trim(),
+        phone: verifiedPhone || phoneDigits,
         street: street.trim(),
         landmark: landmark.trim(),
         city: city.trim(),
@@ -142,7 +141,6 @@ export default function CheckoutPage() {
         pincode: pincode.trim(),
       },
       deliveryType,
-      checkoutToken,
       items: items.map((i) => ({
         variantId: i.variantId,
         quantity: i.quantity,
@@ -169,8 +167,7 @@ export default function CheckoutPage() {
             items: baseOrderPayload.items,
             couponCode: baseOrderPayload.couponCode,
             deliveryType,
-            phone: customerPhone.trim(),
-            checkoutToken,
+            phone: verifiedPhone || phoneDigits,
           }),
         });
 
@@ -315,49 +312,12 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-neutral-700 dark:text-neutral-300 font-semibold">
-                    Phone Number (WhatsApp for Tracking updates) *
-                  </label>
-                  {phoneVerified && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      Verified
-                    </span>
-                  )}
-                </div>
-
-                <input
-                  type="tel"
-                  required
-                  value={customerPhone}
-                  autoComplete="tel-national" inputMode="tel"
-                  onChange={(e) => {
-                    setCustomerPhone(e.target.value);
-                    setCheckoutToken('');
-                  }}
-                  placeholder="e.g. 98950 11223"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-1 focus:ring-crimson-600 focus:outline-none"
-                />
-
-                {!phoneVerified && (
-                  <div className="mt-2">
-                    <OtpVerifier
-                      key={`checkout-${phoneDigits}`}
-                      channel="WHATSAPP"
-                      target={phoneDigits}
-                      purpose="CHECKOUT_VERIFY"
-                      disabled={!phoneValid}
-                      sendLabel="Verify via WhatsApp"
-                      onVerified={({ verificationToken }) => setCheckoutToken(verificationToken || '')}
-                    />
-                    <p className="mt-1 text-[11px] text-neutral-500">
-                      We verify every order with a WhatsApp code before it&apos;s placed.
-                    </p>
-                  </div>
-                )}
-              </div>
+              <WhatsAppPhoneVerifier
+                phone={customerPhone}
+                onPhoneChange={setCustomerPhone}
+                verifiedPhone={verifiedPhone}
+                onVerifiedChange={setVerifiedPhone}
+              />
 
               <div>
                 <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-1">
@@ -627,10 +587,15 @@ export default function CheckoutPage() {
             </div>
 
             {/* Submit Button */}
+            {!phoneVerified && (
+              <p className="text-xs text-center text-amber-700 dark:text-amber-400 font-medium">
+                Verify your WhatsApp mobile number above to place your order.
+              </p>
+            )}
             <button
               type="submit"
-              disabled={isProcessing}
-              className="w-full py-4 px-4 bg-gradient-to-r from-crimson-800 to-crimson-900 hover:from-crimson-900 hover:to-crimson-950 text-gold-300 font-bold rounded-xl text-sm shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 transition"
+              disabled={isProcessing || !phoneVerified}
+              className="w-full py-4 px-4 bg-gradient-to-r from-crimson-800 to-crimson-900 hover:from-crimson-900 hover:to-crimson-950 text-gold-300 font-bold rounded-xl text-sm shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               {isProcessing
                 ? 'Processing...'

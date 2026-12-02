@@ -1,16 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
-import { isValidVerificationToken, normalizeTarget } from '@/lib/otp';
+import CheckoutVerification from '@/lib/models/CheckoutVerification';
+import {
+  VERIFICATION_TTL_MS,
+  findActiveVerification,
+  getCheckoutSessionId,
+  normalizeIndianMobile,
+  sessionFingerprint,
+} from '@/lib/checkoutVerification.server';
 import { priceCart } from '@/lib/pricing.server';
 import { getRazorpay, toPaise } from '@/lib/razorpay.server';
 
 /**
  * POST /api/razorpay/create-order
- * Body: { items, couponCode, deliveryType, phone, checkoutToken }
+ * Body: { items, couponCode, deliveryType, phone }
  *
- * The amount is calculated here from the cart – never taken from the browser –
- * and the OTP-verified phone is stored on the Razorpay order, so /api/orders can
- * confirm the payment covers exactly this order for this customer.
+ * The amount is calculated here from the cart – never taken from the browser.
+ * The checkout session must have verified this phone by WhatsApp OTP (server-side
+ * record + HttpOnly cookie); the phone and session are stored on the Razorpay
+ * order so /api/orders can confirm the payment belongs to this checkout.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -22,18 +30,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { items, couponCode, deliveryType, phone, checkoutToken } = await req.json();
+    const { items, couponCode, deliveryType, phone } = await req.json();
 
-    // The customer's WhatsApp number must be OTP-verified before they can pay.
-    const verifiedPhone = normalizeTarget('WHATSAPP', phone);
-    if (!verifiedPhone || !isValidVerificationToken(checkoutToken, 'WHATSAPP', verifiedPhone, 'CHECKOUT_VERIFY')) {
+    await connectDB();
+
+    // The customer's WhatsApp number must be OTP-verified in this checkout session before they can pay.
+    const sessionId = getCheckoutSessionId(req);
+    const verifiedPhone = normalizeIndianMobile(phone);
+    const verification = await findActiveVerification(sessionId, verifiedPhone);
+    if (!sessionId || !verifiedPhone || !verification) {
       return NextResponse.json(
         { success: false, error: 'Please verify your WhatsApp number with the OTP before paying.' },
         { status: 403 }
       );
     }
-
-    await connectDB();
+    // Keep the verification alive while the customer is in the payment window
+    await CheckoutVerification.updateOne(
+      { _id: verification._id },
+      { $set: { expiresAt: new Date(Date.now() + VERIFICATION_TTL_MS) } }
+    );
     const pricing = await priceCart({ items, couponCode, deliveryType });
     if (!pricing.ok) {
       return NextResponse.json({ success: false, error: pricing.error }, { status: pricing.status });
@@ -47,7 +62,7 @@ export async function POST(req: NextRequest) {
       amount: toPaise(pricing.totalAmount),
       currency: 'INR',
       receipt: `rcpt_${Date.now()}`,
-      notes: { phone: verifiedPhone },
+      notes: { phone: verifiedPhone, checkout: sessionFingerprint(sessionId) },
     });
 
     return NextResponse.json({

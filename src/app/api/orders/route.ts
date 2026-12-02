@@ -10,7 +10,15 @@ import { getUserFromRequest } from '@/lib/auth';
 import { generateOrderNumber, generateTrackingCode } from '@/lib/utils.server';
 import { priceCart } from '@/lib/pricing.server';
 import { getRazorpay, isValidPaymentSignature, toPaise } from '@/lib/razorpay.server';
-import { isValidVerificationToken, normalizeTarget } from '@/lib/otp';
+import {
+  claimVerification,
+  consumeVerification,
+  findActiveVerification,
+  getCheckoutSessionId,
+  normalizeIndianMobile,
+  releaseVerification,
+  sessionFingerprint,
+} from '@/lib/checkoutVerification.server';
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,7 +49,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Invalid payment method' }, { status: 400 });
     }
 
-    const verifiedPhone = normalizeTarget('WHATSAPP', customerInfo.phone);
+    const verifiedPhone = normalizeIndianMobile(customerInfo.phone);
     if (!verifiedPhone) {
       return NextResponse.json(
         { success: false, error: 'Please enter a valid 10-digit WhatsApp number' },
@@ -49,13 +57,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Every checkout must verify the customer's WhatsApp number by OTP.
-    // For online payments that was checked in /api/razorpay/create-order, before the
-    // customer paid, and the verified number is tied to the Razorpay order (checked below).
-    if (
-      paymentMethod === 'COD' &&
-      !isValidVerificationToken(body.checkoutToken, 'WHATSAPP', verifiedPhone, 'CHECKOUT_VERIFY')
-    ) {
+    // Every order needs a server-side WhatsApp OTP verification for this checkout
+    // session (HttpOnly cookie) AND this exact phone number. Nothing the browser
+    // sends (e.g. "verified: true") is trusted.
+    const checkoutSessionId = getCheckoutSessionId(req);
+    if (!(await findActiveVerification(checkoutSessionId, verifiedPhone))) {
       return NextResponse.json(
         { success: false, error: 'Please verify your WhatsApp number with the OTP before placing the order.' },
         { status: 403 }
@@ -143,9 +149,12 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (rzpOrder.notes?.phone !== verifiedPhone) {
+      if (
+        rzpOrder.notes?.phone !== verifiedPhone ||
+        rzpOrder.notes?.checkout !== sessionFingerprint(checkoutSessionId!)
+      ) {
         return NextResponse.json(
-          { success: false, error: 'This payment was made for a different WhatsApp number.' },
+          { success: false, error: 'This payment was made from a different checkout or WhatsApp number.' },
           { status: 403 }
         );
       }
@@ -155,68 +164,92 @@ export async function POST(req: NextRequest) {
       paymentHistoryNote = `Payment verified via Razorpay (Payment ID: ${razorpayPaymentId}). Order confirmed.`;
     }
 
+    // Reserve the verification atomically, so one OTP can only ever place one order
+    const verification = await claimVerification(checkoutSessionId, verifiedPhone);
+    if (!verification) {
+      return NextResponse.json(
+        { success: false, error: 'Your WhatsApp verification has expired or was already used. Please verify again.' },
+        { status: 403 }
+      );
+    }
+
     const orderNumber = generateOrderNumber();
     const trackingCode = generateTrackingCode();
 
-    // 5. Decrement stock
-    for (const item of pricing.items) {
-      await ProductVariant.findByIdAndUpdate(item.variantId, {
-        $inc: { stockQuantity: -item.quantity },
+    let order;
+    try {
+      // 5. Decrement stock
+      for (const item of pricing.items) {
+        await ProductVariant.findByIdAndUpdate(item.variantId, {
+          $inc: { stockQuantity: -item.quantity },
+        });
+      }
+
+      // 6. Create order
+      order = await Order.create({
+        orderNumber,
+        trackingCode,
+        userId: user ? user.userId : undefined,
+        customerInfo: {
+          name: customerInfo.name.trim(),
+          email: customerInfo.email?.trim() || 'customer@vasanthamonline.com',
+          phone: verifiedPhone,
+        },
+        shippingAddress:
+          deliveryType === 'STORE_PICKUP'
+            ? {
+                fullName: customerInfo.name.trim(),
+                phone: verifiedPhone,
+                street: 'Store Pickup: OPP. MY G Future, Main road Mannarkkad',
+                city: 'Mannarkkad',
+                district: 'Palakkad',
+                state: 'Kerala',
+                pincode: '678582',
+              }
+            : {
+                fullName: shippingAddress?.fullName || customerInfo.name,
+                phone: shippingAddress?.phone || customerInfo.phone,
+                street: shippingAddress?.street || 'Main Road',
+                landmark: shippingAddress?.landmark || '',
+                city: shippingAddress?.city || 'Palakkad',
+                district: shippingAddress?.district || 'Palakkad',
+                state: shippingAddress?.state || 'Kerala',
+                pincode: shippingAddress?.pincode || '678001',
+              },
+        deliveryType: deliveryType || 'HOME_DELIVERY',
+        items: pricing.items,
+        subtotal,
+        discountAmount,
+        couponCode: pricing.coupon && discountAmount > 0 ? pricing.coupon.code : undefined,
+        deliveryFee,
+        totalAmount,
+        paymentMethod,
+        paymentStatus: finalPaymentStatus,
+        razorpayOrderId: razorpayOrderId || undefined,
+        razorpayPaymentId: razorpayPaymentId || undefined,
+        razorpaySignature: razorpaySignature || undefined,
+        orderStatus: finalOrderStatus,
+        statusHistory: [
+          {
+            status: finalOrderStatus,
+            timestamp: new Date(),
+            note: paymentHistoryNote,
+          },
+        ],
       });
+    } catch (createError) {
+      // Put the stock back and let the customer try again with the same verification
+      for (const item of pricing.items) {
+        await ProductVariant.findByIdAndUpdate(item.variantId, { $inc: { stockQuantity: item.quantity } }).catch(
+          () => {}
+        );
+      }
+      await releaseVerification(verification._id);
+      throw createError;
     }
 
-    // 6. Create order
-    const order = await Order.create({
-      orderNumber,
-      trackingCode,
-      userId: user ? user.userId : undefined,
-      customerInfo: {
-        name: customerInfo.name.trim(),
-        email: customerInfo.email?.trim() || 'customer@vasanthamonline.com',
-        phone: customerInfo.phone.trim(),
-      },
-      shippingAddress:
-        deliveryType === 'STORE_PICKUP'
-          ? {
-              fullName: customerInfo.name.trim(),
-              phone: customerInfo.phone.trim(),
-              street: 'Store Pickup: OPP. MY G Future, Main road Mannarkkad',
-              city: 'Mannarkkad',
-              district: 'Palakkad',
-              state: 'Kerala',
-              pincode: '678582',
-            }
-          : {
-              fullName: shippingAddress?.fullName || customerInfo.name,
-              phone: shippingAddress?.phone || customerInfo.phone,
-              street: shippingAddress?.street || 'Main Road',
-              landmark: shippingAddress?.landmark || '',
-              city: shippingAddress?.city || 'Palakkad',
-              district: shippingAddress?.district || 'Palakkad',
-              state: shippingAddress?.state || 'Kerala',
-              pincode: shippingAddress?.pincode || '678001',
-            },
-      deliveryType: deliveryType || 'HOME_DELIVERY',
-      items: pricing.items,
-      subtotal,
-      discountAmount,
-      couponCode: pricing.coupon && discountAmount > 0 ? pricing.coupon.code : undefined,
-      deliveryFee,
-      totalAmount,
-      paymentMethod,
-      paymentStatus: finalPaymentStatus,
-      razorpayOrderId: razorpayOrderId || undefined,
-      razorpayPaymentId: razorpayPaymentId || undefined,
-      razorpaySignature: razorpaySignature || undefined,
-      orderStatus: finalOrderStatus,
-      statusHistory: [
-        {
-          status: finalOrderStatus,
-          timestamp: new Date(),
-          note: paymentHistoryNote,
-        },
-      ],
-    });
+    // The order exists: this verification can never be used again
+    await consumeVerification(verification._id);
 
     if (pricing.coupon && discountAmount > 0) {
       await Coupon.updateOne({ _id: pricing.coupon._id }, { $inc: { usedCount: 1 } });
