@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { orderStatusLabel } from '@/lib/orderStatus';
 import { formatPrice } from '@/lib/utils';
 import {
   DollarSign,
@@ -289,7 +290,7 @@ export default function AdminDashboardPage() {
                             : 'bg-gold-100 text-gold-900'
                         }`}
                       >
-                        {ord.orderStatus}
+                        {orderStatusLabel(ord.orderStatus)}
                       </span>
                     </div>
                     <p className="text-neutral-500 text-[11px] mt-0.5">

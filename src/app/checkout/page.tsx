@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/context/CartContext';
 import { useAuth } from '@/lib/context/AuthContext';
 import { formatPrice } from '@/lib/utils';
-import WhatsAppPhoneVerifier from '@/components/checkout/WhatsAppPhoneVerifier';
 import {
   ShieldCheck,
   Store,
@@ -29,11 +28,9 @@ export default function CheckoutPage() {
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
   const [customerPhone, setCustomerPhone] = useState(String(user?.phone || '').replace(/\D/g, '').slice(-10));
 
-  // WhatsApp OTP verification (required for every order). The verification itself is
-  // held on the server against an HttpOnly checkout cookie; this is only for the UI.
-  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
+  // The store calls or messages this number to confirm each order by hand.
   const phoneDigits = customerPhone.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
-  const phoneVerified = Boolean(verifiedPhone && verifiedPhone === `+91${phoneDigits}`);
+  const phoneValid = /^[6-9]\d{9}$/.test(phoneDigits);
 
   // Shipping Address
   const defaultAddress = user?.addresses?.find((a: any) => a.isDefault) || user?.addresses?.[0];
@@ -117,8 +114,8 @@ export default function CheckoutPage() {
       }
     }
 
-    if (!phoneVerified) {
-      setError('Please verify your WhatsApp number with the OTP before placing your order.');
+    if (!phoneValid) {
+      setError('Please enter a valid 10-digit mobile number. We will call or message you to confirm the order.');
       return;
     }
 
@@ -128,11 +125,11 @@ export default function CheckoutPage() {
       customerInfo: {
         name: customerName.trim(),
         email: customerEmail.trim() || 'customer@vasanthamonline.com',
-        phone: verifiedPhone || phoneDigits,
+        phone: phoneDigits,
       },
       shippingAddress: {
         fullName: customerName.trim(),
-        phone: verifiedPhone || phoneDigits,
+        phone: phoneDigits,
         street: street.trim(),
         landmark: landmark.trim(),
         city: city.trim(),
@@ -167,7 +164,7 @@ export default function CheckoutPage() {
             items: baseOrderPayload.items,
             couponCode: baseOrderPayload.couponCode,
             deliveryType,
-            phone: verifiedPhone || phoneDigits,
+            phone: phoneDigits,
           }),
         });
 
@@ -272,7 +269,7 @@ export default function CheckoutPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="border-b border-neutral-200 dark:border-neutral-800 pb-4">
         <h1 className="font-serif text-3xl font-bold text-neutral-900 dark:text-neutral-100">
-          Checkout & Order Verification
+          Checkout
         </h1>
         <p className="text-xs text-neutral-500 mt-1">
           Complete your order with authentic Malabar textile delivery or store pickup
@@ -312,12 +309,30 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              <WhatsAppPhoneVerifier
-                phone={customerPhone}
-                onPhoneChange={setCustomerPhone}
-                verifiedPhone={verifiedPhone}
-                onVerifiedChange={setVerifiedPhone}
-              />
+              <div className="sm:col-span-2">
+                <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-1">
+                  Mobile Number (Call / WhatsApp) *
+                </label>
+                <div className="flex gap-2">
+                  <span className="px-3 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-semibold">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    value={customerPhone}
+                    autoComplete="tel-national"
+                    inputMode="numeric"
+                    maxLength={14}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="e.g. 98950 11223"
+                    className="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-1 focus:ring-crimson-600 focus:outline-none"
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-neutral-500">
+                  Our team will call or message you on this number to confirm your order.
+                </p>
+              </div>
 
               <div>
                 <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-1">
@@ -587,14 +602,9 @@ export default function CheckoutPage() {
             </div>
 
             {/* Submit Button */}
-            {!phoneVerified && (
-              <p className="text-xs text-center text-amber-700 dark:text-amber-400 font-medium">
-                Verify your WhatsApp mobile number above to place your order.
-              </p>
-            )}
             <button
               type="submit"
-              disabled={isProcessing || !phoneVerified}
+              disabled={isProcessing}
               className="w-full py-4 px-4 bg-gradient-to-r from-crimson-800 to-crimson-900 hover:from-crimson-900 hover:to-crimson-950 text-gold-300 font-bold rounded-xl text-sm shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               {isProcessing

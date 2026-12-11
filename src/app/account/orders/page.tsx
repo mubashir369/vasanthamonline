@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { orderStatusLabel } from '@/lib/orderStatus';
 import { useAuth } from '@/lib/context/AuthContext';
 import { formatPrice } from '@/lib/utils';
 import {
@@ -145,7 +146,7 @@ export default function AccountOrdersPage() {
                         : 'bg-gold-100 text-gold-900 dark:bg-gold-950 dark:text-gold-300'
                     }`}
                   >
-                    {ord.orderStatus}
+                    {orderStatusLabel(ord.orderStatus)}
                   </span>
 
                   <Link

@@ -4,10 +4,10 @@
  * store pickup). They can be cancelled until they ship. DELIVERED and CANCELLED are final.
  */
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'VERIFIED' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUND_DUE' | 'REFUNDED';
 
-export const ORDER_FLOW: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
+export const ORDER_FLOW: OrderStatus[] = ['PENDING', 'VERIFIED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
 export const PAYMENT_STATUSES: PaymentStatus[] = ['PENDING', 'PAID', 'FAILED', 'REFUND_DUE', 'REFUNDED'];
 
 const SHIPPED_INDEX = ORDER_FLOW.indexOf('SHIPPED');
@@ -31,3 +31,21 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   REFUND_DUE: 'Refund due',
   REFUNDED: 'Refunded',
 };
+
+/**
+ * New orders wait in PENDING until the store has called or messaged the customer;
+ * VERIFIED records that the customer confirmed the order on that call/message.
+ */
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: 'Pending verification',
+  VERIFIED: 'Call/Message verified',
+  CONFIRMED: 'Confirmed',
+  PROCESSING: 'Processing',
+  SHIPPED: 'Shipped',
+  DELIVERED: 'Delivered',
+  CANCELLED: 'Cancelled',
+};
+
+export function orderStatusLabel(status: string): string {
+  return ORDER_STATUS_LABELS[status as OrderStatus] ?? status;
+}

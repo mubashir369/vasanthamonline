@@ -5,6 +5,7 @@ export type PaymentMethod = 'COD' | 'ONLINE' | 'DEMO_TEST';
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUND_DUE' | 'REFUNDED';
 export type OrderStatus =
   | 'PENDING'
+  | 'VERIFIED'
   | 'CONFIRMED'
   | 'PROCESSING'
   | 'SHIPPED'
@@ -86,7 +87,7 @@ const StatusHistorySchema = new Schema<IOrderStatusHistory>(
   {
     status: {
       type: String,
-      enum: ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'],
+      enum: ['PENDING', 'VERIFIED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'],
       required: true,
     },
     timestamp: { type: Date, default: Date.now },
@@ -141,7 +142,7 @@ const OrderSchema = new Schema<IOrder>(
     razorpaySignature: { type: String },
     orderStatus: {
       type: String,
-      enum: ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'],
+      enum: ['PENDING', 'VERIFIED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'],
       default: 'PENDING',
       index: true,
     },

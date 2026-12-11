@@ -12,10 +12,13 @@ import {
   Save,
   Clock,
   ExternalLink,
+  Phone,
+  MessageCircle,
 } from 'lucide-react';
 
 import {
   allowedNextStatuses,
+  orderStatusLabel,
   OrderStatus,
   PAYMENT_STATUSES,
   PAYMENT_STATUS_LABELS,
@@ -96,6 +99,11 @@ export default function AdminOrderDetailPage() {
     return <div className="p-12 text-center text-xs text-red-500">Order not found.</div>;
   }
 
+  // Customer phone as 91XXXXXXXXXX for tel: and wa.me links
+  const phoneDigitsOnly = String(order.customerInfo?.phone || '').replace(/\D/g, '');
+  const customerDigits =
+    phoneDigitsOnly.length === 10 ? `91${phoneDigitsOnly}` : phoneDigitsOnly.length === 12 ? phoneDigitsOnly : '';
+
   return (
     <div className="max-w-5xl mx-auto space-y-8">
       {/* Top Header */}
@@ -117,7 +125,7 @@ export default function AdminOrderDetailPage() {
                     : 'bg-gold-100 text-gold-900'
                 }`}
               >
-                {order.orderStatus}
+                {orderStatusLabel(order.orderStatus)}
               </span>
             </h1>
             <span className="font-mono text-xs text-neutral-400">
@@ -134,6 +142,35 @@ export default function AdminOrderDetailPage() {
           View Public Tracker <ExternalLink className="w-3.5 h-3.5" />
         </Link>
       </div>
+
+      {order.orderStatus === 'PENDING' && (
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 rounded-xl text-xs space-y-3">
+          <p>
+            <strong>Waiting for verification.</strong> Call or WhatsApp the customer to confirm this order, then set the
+            status to <strong>Call/Message verified</strong>. If they did not place it, cancel the order to return the stock.
+          </p>
+          {customerDigits && (
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`tel:+${customerDigits}`}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-crimson-800 text-gold-300 font-semibold"
+              >
+                <Phone className="w-3.5 h-3.5" /> Call {order.customerInfo?.phone}
+              </a>
+              <a
+                href={`https://wa.me/${customerDigits}?text=${encodeURIComponent(
+                  `Hello ${order.customerInfo?.name || ''}, this is Vasantham Online. Please reply YES to confirm your order ${order.orderNumber} of ${formatPrice(order.totalAmount)}.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold"
+              >
+                <MessageCircle className="w-3.5 h-3.5" /> WhatsApp customer
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
       {message && (
         <div className="p-4 bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs flex items-center gap-2">
@@ -268,13 +305,13 @@ export default function AdminOrderDetailPage() {
                   {/* Only the current status and the steps allowed from it */}
                   {[order.orderStatus as OrderStatus, ...allowedNextStatuses(order.orderStatus)].map((st, i) => (
                     <option key={st} value={st}>
-                      {i === 0 ? `${st} (current)` : st === 'CANCELLED' ? 'CANCELLED – returns stock' : st}
+                      {i === 0 ? `${orderStatusLabel(st)} (current)` : st === 'CANCELLED' ? 'Cancelled – returns stock' : orderStatusLabel(st)}
                     </option>
                   ))}
                 </select>
                 {allowedNextStatuses(order.orderStatus).length === 0 && (
                   <p className="mt-1 text-[11px] text-neutral-500">
-                    This order is {String(order.orderStatus).toLowerCase()} – its status can no longer change. You can still add notes.
+                    This order is {orderStatusLabel(order.orderStatus).toLowerCase()} – its status can no longer change. You can still add notes.
                   </p>
                 )}
               </div>
@@ -334,7 +371,7 @@ export default function AdminOrderDetailPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-crimson-800 dark:text-gold-400 uppercase">
-                      {h.status}
+                      {orderStatusLabel(h.status)}
                     </span>
                     <span className="text-[10px] text-neutral-400">
                       {new Date(h.timestamp).toLocaleString('en-IN', {

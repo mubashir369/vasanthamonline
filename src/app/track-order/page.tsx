@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { formatPrice } from '@/lib/utils';
+import { orderStatusLabel } from '@/lib/orderStatus';
 import {
   Package,
   Search,
@@ -16,7 +17,8 @@ import {
 } from 'lucide-react';
 
 const ORDER_STEPS = [
-  { key: 'PENDING', label: 'Order Placed', desc: 'Received in system' },
+  { key: 'PENDING', label: 'Order Placed', desc: 'We will call or message you to confirm' },
+  { key: 'VERIFIED', label: 'Verified', desc: 'Confirmed with you by call/message' },
   { key: 'CONFIRMED', label: 'Confirmed', desc: 'Verified by weavers' },
   { key: 'PROCESSING', label: 'Handcrafted / Packed', desc: 'Inspected for quality' },
   { key: 'SHIPPED', label: 'Out for Delivery / Ready', desc: 'In transit or ready at store' },
@@ -67,7 +69,7 @@ function TrackOrderContent() {
 
   // Helper to calculate progress index
   const getStepStatus = (stepKey: string, currentStatus: string) => {
-    const statusOrder = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
+    const statusOrder = ['PENDING', 'VERIFIED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
     if (currentStatus === 'CANCELLED') return 'cancelled';
 
     const currentIndex = statusOrder.indexOf(currentStatus);
@@ -157,7 +159,7 @@ function TrackOrderContent() {
                     : 'bg-gold-100 text-gold-900 dark:bg-gold-950 dark:text-gold-300'
                 }`}
               >
-                {order.orderStatus}
+                {orderStatusLabel(order.orderStatus)}
               </span>
             </div>
           </div>
@@ -218,7 +220,7 @@ function TrackOrderContent() {
                     >
                       <div className="space-y-0.5">
                         <span className="font-bold text-neutral-900 dark:text-neutral-100">
-                          {history.status}
+                          {orderStatusLabel(history.status)}
                         </span>
                         <p className="text-neutral-600 dark:text-neutral-300 text-[11px]">
                           {history.note || 'Status updated'}

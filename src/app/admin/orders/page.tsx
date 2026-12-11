@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { orderStatusLabel } from '@/lib/orderStatus';
 import { formatPrice } from '@/lib/utils';
 import {
   ShoppingBag,
@@ -17,6 +18,7 @@ import {
 const STATUS_FILTERS = [
   'ALL',
   'PENDING',
+  'VERIFIED',
   'CONFIRMED',
   'PROCESSING',
   'SHIPPED',
@@ -85,7 +87,7 @@ export default function AdminOrdersPage() {
                   : 'bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
               }`}
             >
-              {st}
+              {st === 'ALL' ? 'All' : orderStatusLabel(st)}
             </button>
           ))}
         </div>
@@ -203,7 +205,7 @@ export default function AdminOrdersPage() {
                             : 'bg-gold-100 text-gold-900 dark:bg-gold-950 dark:text-gold-300'
                         }`}
                       >
-                        {ord.orderStatus}
+                        {orderStatusLabel(ord.orderStatus)}
                       </span>
                     </td>
 

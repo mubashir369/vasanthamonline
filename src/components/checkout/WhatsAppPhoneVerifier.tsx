@@ -146,7 +146,7 @@ export default function WhatsAppPhoneVerifier({ phone, onPhoneChange, verifiedPh
           value={countryCode}
           onChange={(e) => setCountryCode(e.target.value)}
           disabled={isVerified}
-          className={`${inputClass} w-[6.5rem] flex-shrink-0 px-2`}
+          className={`${inputClass.replace('w-full ', '')} w-[6.5rem] flex-shrink-0 px-2`}
         >
           {COUNTRY_CODES.map((c) => (
             <option key={c.code} value={c.code}>

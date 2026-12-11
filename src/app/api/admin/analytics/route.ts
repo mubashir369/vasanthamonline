@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     const awaitingPayment = sum(activeOrders.filter((o) => o.paymentStatus === 'PENDING'));
     const refundsDue = orders.filter((o) => o.paymentStatus === 'REFUND_DUE').length;
     const pendingOrdersCount = orders.filter((o) => o.orderStatus === 'PENDING').length;
-    const processingOrdersCount = orders.filter((o) => o.orderStatus === 'PROCESSING' || o.orderStatus === 'CONFIRMED').length;
+    const processingOrdersCount = orders.filter((o) => o.orderStatus === 'PROCESSING' || o.orderStatus === 'CONFIRMED' || o.orderStatus === 'VERIFIED').length;
     const shippedOrdersCount = orders.filter((o) => o.orderStatus === 'SHIPPED').length;
     const deliveredOrdersCount = orders.filter((o) => o.orderStatus === 'DELIVERED').length;
 

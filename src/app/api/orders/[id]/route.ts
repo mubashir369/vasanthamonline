@@ -5,7 +5,7 @@ import Order from '@/lib/models/Order';
 import { getUserFromRequest } from '@/lib/auth';
 import { canViewFullOrder, fullOrderView, hasTrackingCode, publicOrderView } from '@/lib/orderAccess';
 import ProductVariant from '@/lib/models/ProductVariant';
-import { canChangeStatus, OrderStatus, PAYMENT_STATUSES } from '@/lib/orderStatus';
+import { canChangeStatus, OrderStatus, orderStatusLabel, PAYMENT_STATUSES } from '@/lib/orderStatus';
 
 export async function GET(
   req: NextRequest,
@@ -89,7 +89,7 @@ export async function PATCH(
 
     if (changingStatus) {
       order.orderStatus = orderStatus;
-      log(orderStatus, note || `Status updated to ${orderStatus} by administrator`);
+      log(orderStatus, note || `Status updated to ${orderStatusLabel(orderStatus)} by administrator`);
 
       if (orderStatus === 'CANCELLED') {
         // Put the items back on the shelf.
